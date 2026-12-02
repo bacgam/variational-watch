@@ -282,9 +282,17 @@ def send(text):
     if not (token and chat):
         print("--- 텔레그램 설정 없음, 출력만 함 ---\n" + text + "\n")
         return
-    for c in chat.split(","):  # 여러 방: "내ID,-100그룹ID"
-        data = urllib.parse.urlencode({"chat_id": c.strip(), "text": text, "disable_web_page_preview": "true"}).encode()
-        urllib.request.urlopen(f"https://api.telegram.org/bot{token}/sendMessage", data, timeout=30)
+    chats = [c.strip() for c in chat.split(",") if c.strip()]  # 여러 방: "내ID,-100그룹ID"
+    failed = []
+    for c in chats:
+        data = urllib.parse.urlencode({"chat_id": c, "text": text, "disable_web_page_preview": "true"}).encode()
+        try:
+            urllib.request.urlopen(f"https://api.telegram.org/bot{token}/sendMessage", data, timeout=30)
+        except urllib.error.HTTPError as e:
+            print(f"!!! 텔레그램 전송 실패 chat_id={c}: {e.code} {e.read().decode(errors='replace')}")
+            failed.append(c)
+    if failed and len(failed) == len(chats):  # 모든 방이 실패했을 때만 실패 처리(다음 실행에서 재전송)
+        raise RuntimeError("모든 텔레그램 방 전송 실패")
 
 
 def main():
