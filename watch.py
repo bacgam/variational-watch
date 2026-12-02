@@ -282,8 +282,9 @@ def send(text):
     if not (token and chat):
         print("--- 텔레그램 설정 없음, 출력만 함 ---\n" + text + "\n")
         return
-    data = urllib.parse.urlencode({"chat_id": chat, "text": text, "disable_web_page_preview": "true"}).encode()
-    urllib.request.urlopen(f"https://api.telegram.org/bot{token}/sendMessage", data, timeout=30)
+    for c in chat.split(","):  # 여러 방: "내ID,-100그룹ID"
+        data = urllib.parse.urlencode({"chat_id": c.strip(), "text": text, "disable_web_page_preview": "true"}).encode()
+        urllib.request.urlopen(f"https://api.telegram.org/bot{token}/sendMessage", data, timeout=30)
 
 
 def main():
