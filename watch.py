@@ -1,6 +1,7 @@
 """Variational($VAR) TGE·포인트 관련 변화를 감시해 텔레그램으로 알린다.
 
-감시 대상: 공식 문서(docs.variational.io) 변경, variational.io 새 하위 주소 인증서, 팀 지갑(Arbitrum·Ethereum).
+감시 대상: 공식 문서(docs.variational.io) 변경, variational.io 새 하위 주소 인증서, 팀 지갑(Arbitrum·Ethereum),
+거래소 시장 목록(본서버·테스트넷의 새 시장 종류·VAR 시장).
 GitHub Actions에서 5분마다 실행된다. 텔레그램 설정(환경변수)이 없으면 알림을 화면에 출력만 한다.
 마지막으로 본 위치는 state.json에 저장한다. 처음 실행할 때는 기준점만 잡고 알림을 보내지 않는다.
 """
@@ -46,7 +47,13 @@ MAINNET_CHAINS = ["Arbitrum", "Ethereum"]  # 공식 주소에서 찾은 팀 지�
 TESTNET_WALLETS = {"0xc27e00de4eafffa60b6b008c4520517ed00294cb": "테스트넷 운영 지갑"}
 
 # TGE·포인트 신호. 대문자 VAR만 토큰 기호로 본다(Variational·variable과 섞이지 않게)
-AIRDROP = re.compile(r"(?i:airdrop|claim|merkle|distribut|vesting|\btge\b|\bpoints?\b|snapshot|unlock|allocation|genesis)|\bVAR\b")
+AIRDROP = re.compile(r"(?i:airdrop|claim|merkle|distribut|vesting|\btge\b|\bpoints?\b|snapshot|unlock|allocation|genesis|\bspot\b)|\bVAR\b")
+
+# 거래소 시장 목록(공개 API). 새 시장 종류(perpetual·swap 외, 예: spot)나 VAR 시장이 생기면 알린다
+MARKETS = {
+    "본서버": "https://omni-client-api.prod.ap-northeast-1.variational.io/metadata/v2/stats",
+    "테스트넷": "https://omni-client-api.testnet.ap-northeast-1.variational.io/metadata/v2/stats",
+}
 
 
 def get(url, headers=None, timeout=30):
@@ -154,6 +161,24 @@ def check_subdomains(domain, st, out):
     st["names"] = sorted(known | names)
     st["after"] = after
     st["checked_at"] = now
+
+
+def check_markets(st, out):
+    """거래소 시장 목록에 새 시장 종류(contract_type)나 VAR 시장이 생기면 out에 추가한다(5분마다).
+    처음 보는 서버는 기준점만 잡고 알리지 않는다."""
+    for server, url in MARKETS.items():
+        listings = get_json(url)["listings"]
+        s = st.setdefault(server, {})
+        types = {m["contract_type"] for m in listings}
+        var = {m["ticker"] for m in listings if re.match(r"VAR\b", m["ticker"])}
+        if "types" in s:
+            for t in sorted(types - set(s["types"])):
+                ex = ", ".join(m["ticker"] for m in listings if m["contract_type"] == t)[:300]
+                out.append(f"🚨 [시장·{server}] 새 시장 종류: {t}\n예: {ex}\n{url}")
+            for t in sorted(var - set(s["var"])):
+                out.append(f"🚨 [시장·{server}] VAR 시장 등장: {t}\n{url}")
+        s["types"] = sorted(types | set(s.get("types", [])))
+        s["var"] = sorted(var | set(s.get("var", [])))
 
 
 def contract_name(chainid, addr, cache):
@@ -302,7 +327,7 @@ def main():
     except FileNotFoundError:
         state = {}
 
-    sources = [("공식 문서", check_docs), ("팀 지갑", check_wallets)]
+    sources = [("공식 문서", check_docs), ("팀 지갑", check_wallets), ("시장 목록", check_markets)]
     for d in DOMAINS:
         sources.append((f"서브도메인 {d}", lambda st, out, d=d: check_subdomains(d, st, out)))
 

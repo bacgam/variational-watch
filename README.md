@@ -6,7 +6,7 @@ Variational(Omni)의 $VAR TGE·포인트 관련 변화를 5분마다 확인해 �
 
 | 표시 | 내용 |
 |---|---|
-| 🚨 | TGE·포인트 신호: 바뀐 문서 줄·새 페이지·하위 주소·지갑 호출에 airdrop, claim, merkle, distribut, vesting, tge, points, snapshot, unlock, allocation, genesis, VAR. 팀 지갑의 새 컨트랙트 배포, 이름에 Variational이 들어간 컨트랙트와의 첫 거래도 🚨 |
+| 🚨 | TGE·포인트 신호: 바뀐 문서 줄·새 페이지·하위 주소·지갑 호출에 airdrop, claim, merkle, distribut, vesting, tge, points, snapshot, unlock, allocation, genesis, spot, VAR. 팀 지갑의 새 컨트랙트 배포, 이름에 Variational이 들어간 컨트랙트와의 첫 거래도 🚨. 거래소 시장 목록(본서버·테스트넷, 5분마다)에 새 시장 종류(지금은 perpetual·swap뿐, 예: spot 탭)나 VAR 시장이 생겨도 🚨 |
 | 📄 | 공식 문서(docs.variational.io) 변경(1시간마다). $VAR·리워드·포인트·로드맵·컨트랙트 주소 페이지는 바뀌면 항상, 나머지 페이지는 바뀐 줄에 위 단어가 있을 때만. 새 페이지·사라진 페이지(🗑️)도 알림 |
 | 🌐 | variational.io 아래 새 하위 주소의 인증서 발급(Cert Spotter API, 1시간마다). 링크는 사이트가 아니라 인증서 기록 |
 | 👛 | 팀 지갑이 처음 보는 종류의 컨트랙트를 호출함. 종류는 코드 지문(코드 길이+함수 목록)으로 가르므로, 정산 풀 생성·USDC 전송처럼 같은 종류를 반복하는 일상 거래는 뺌 |
